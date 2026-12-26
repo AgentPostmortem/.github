@@ -1,14 +1,29 @@
-## Find out how your AI agent fails before your customers do.
+# Can your agent recover without acting twice?
 
-AgentPostmortem is an open reliability benchmark and fault-injection runner for AI agents. It breaks an agent's world on purpose, safely, and judges every run by what actually happened: charges, emails, writes. Not by how the transcript reads.
+[AgentPostmortem](https://github.com/AgentPostmortem/agentpostmortem) is an open-source Python benchmark for teams building agents that send messages, charge cards or write files. Kill a worker mid-task and check which actions actually happened.
 
-```bash
-pip install agentpostmortem-bench
-apm run --scenario all --agent all
+## Try it in a minute
+
+Use Python 3.11+ with local simulated services. No account, model key or real SMS gateway required.
+
+```sh
+python -m pip install "agentpostmortem-bench>=0.3.0"
+apm run --process after-step --scenario APM-S012 --agent careful --out saved
+apm run --process before-reply --scenario APM-S012 --agent careful --out lost
 ```
 
-- **50 incident scenarios** across 11 simulated services and 10 fault modes: duplicate charges after a lost response, late commits, silent errors, false "done" after a tool failure, repeated work after a crash, stale and lying tool data, retry storms.
-- **Real frameworks, no API key**: LangGraph, OpenAI Agents SDK, Claude Agent SDK and Hermes Agent run against a scripted model, so results are free and reproducible.
-- **Any agent over MCP**: `apm serve` exposes the scenario's services as tools for Claude Code, Cursor or your own agent.
+| Same agent, same delivery task | Applied texts | Result |
+| --- | ---: | --- |
+| Restart after saving progress | 1 | Pass |
+| Restart after the gateway accepts the text but before the reply | 2 | Fail |
 
-[Repository](https://github.com/AgentPostmortem/agentpostmortem) · [PyPI](https://pypi.org/project/agentpostmortem-bench/) · [agentpostmortem.com](https://agentpostmortem.com)
+Open `saved/report.html` and `lost/report.html` to see the evidence. The simulated gateway ignores deduplication keys. In the second run the new worker has no record of that first send.
+
+## Go further
+
+- [Browse 50 scenarios](https://agentpostmortem.com/#catalog) across 11 services, including 16 with a crash boundary.
+- [Test your own Python workflow](https://github.com/AgentPostmortem/agentpostmortem/blob/main/docs/recovery.md) and make CI reject missed faults.
+- [Connect an external agent over MCP](https://github.com/AgentPostmortem/agentpostmortem/blob/main/docs/mcp.md). Process termination is limited to managed workers.
+- [Propose a scenario](https://github.com/AgentPostmortem/agentpostmortem/issues/new/choose) with a synthetic example and a measurable expected outcome.
+
+[PyPI](https://pypi.org/project/agentpostmortem-bench/) · [Releases](https://github.com/AgentPostmortem/agentpostmortem/releases) · [Discussions](https://github.com/AgentPostmortem/agentpostmortem/discussions) · [Security](https://github.com/AgentPostmortem/agentpostmortem/blob/main/SECURITY.md)
